@@ -13,6 +13,10 @@ const queue = new EventQueue();
 let device = null;
 let decoder = null;
 
+let last_sw = -1;
+let runningTimer = null;
+let firstEvent = true;
+
 const DIT_TOO_SHORT = "X";
 const DIT_GOOD = ".";
 const DIT_OR_DAH = "?";
@@ -46,15 +50,21 @@ let decode_buffer = "";
 let display = "";
 let lang = "";
 
-function print(str) {
+function print(obj) {
     const output = document.getElementById("output");
+    const [str, isHighlight] = Array.isArray(obj) ? obj : [obj, false];
 
     if (!output) return;
 
     if (str == null) {
         output.textContent = "";
+    } else if (isHighlight) {
+        const span = document.createElement("span");
+        span.className = "highlight";
+        span.textContent = str;
+        output.append(span);
     } else {
-        output.textContent += str;
+        output.append(str);
     }
 
     window.scrollTo(0, document.body.scrollHeight);
@@ -144,10 +154,6 @@ function push_status(state, msec) {
 }
 
 async function do_main() {
-    let last_sw = -1;
-    let runningTimer = null;
-    let firstEvent = true;
-
     while (true) {
         const event = await queue.pop();
 
@@ -169,6 +175,10 @@ async function do_main() {
             if (firstEvent) {
                 print(null);
                 firstEvent = false;
+                if (event.state == 0) {
+                    last_sw = event.state;
+                    continue;
+                }
             }
 
             push_status(event.state, event.elapsed_time_ms);
@@ -235,12 +245,29 @@ function save()
     URL.revokeObjectURL(a.href);
 }
 
+function clear()
+{
+    if (runningTimer) {
+        clearTimeout(runningTimer);
+        runningTimer = null;
+    }
+
+    decode_buffer = "";
+    last_sw = -1;
+    firstEvent = true;
+
+    print(null);
+}
+
 window.addEventListener("DOMContentLoaded", () => {
     const startBtn = document.getElementById("start-btn");
     startBtn.addEventListener("click", async () => await main());
 
     const saveBtn = document.getElementById("save-btn");
     saveBtn.addEventListener("click", save);
+
+    const clearBtn = document.getElementById("clear-btn");
+    clearBtn.addEventListener("click", clear);
 
     const urlParams = new URLSearchParams(window.location.search);
 
