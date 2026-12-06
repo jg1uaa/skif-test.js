@@ -88,7 +88,9 @@ function simple_display(c)
     }
 
     if (isDecodeFinish(c)) {
-        print(" [" + decoder.decode(decode_buffer) + "] ");
+        print(" [");
+        print(decoder.decode(decode_buffer));
+        print("] ");
     }
 
     if (c == WORD_SPACE) {
@@ -107,7 +109,9 @@ function verbose_display(c, msec, dotratio)
     print(c + " " + n.toFixed(3) + "\n");
 
     if (isDecodeFinish(c)) {
-        print("* " + decode_buffer + " [" + decoder.decode(decode_buffer) + "]\n\n");
+        print("* " + decode_buffer + " [");
+        print(decoder.decode(decode_buffer));
+        print("]\n\n");
     }
 }
 
